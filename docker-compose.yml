@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+
+  db:
+    image: postgres:15
+    container_name: seekrole_db
+    environment:
+      POSTGRES_USER: seekrole
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: seekrole
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  api:
+    build: ./api
+    container_name: seekrole_api
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+      - matching
+    environment:
+      DB_HOST: db
+      DB_USER: seekrole
+      DB_PASSWORD: password
+      DB_NAME: seekrole
+
+  matching:
+    build: ./matching
+    container_name: seekrole_matching
+    ports:
+      - "8000:8000"
+
