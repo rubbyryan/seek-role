@@ -56,3 +56,22 @@ app.post("/match", async (req, res) => {
 });
 
 app.listen(5000, () => console.log("API running on 5000"));
+
+const { Server } = require("socket.io");
+const http = require("http");
+
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: "*" }
+});
+
+io.on("connection", (socket) => {
+  console.log("User connected");
+
+  socket.on("notify", (data) => {
+    io.emit("notification", data);
+  });
+});
+
+server.listen(5000);
+
